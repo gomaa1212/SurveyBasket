@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: deb1e64f-b0ac-45a2-8c77-bbb2c58167d7
+
+localResources:
+  specs:
+    - ../SurveyBasket.Api/obj/Debug/net10.0/EndpointInfo/SurveyBasket.Api.json

@@ -1,0 +1,4 @@
+$kind: http-request
+url: https://localhost:7261/api/Polls
+method: GET
+order: 1000

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{host}}/api/Polls/2"
+method: GET
+order: 2000

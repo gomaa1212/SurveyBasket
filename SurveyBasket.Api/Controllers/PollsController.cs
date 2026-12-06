@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using SurveyBasket.Api.Contracts.Requests;
+using SurveyBasket.Api.Contracts.Responses;
 using SurveyBasket.Api.Models;
 using SurveyBasket.Api.Services;
-using System.Runtime.CompilerServices;
 
 namespace SurveyBasket.Api.Controllers
 {
@@ -14,7 +15,9 @@ namespace SurveyBasket.Api.Controllers
         [HttpGet]
         public IActionResult GetPolls()
         {
-            return Ok(_pollService.GetPolls());
+            var polls = _pollService.GetPolls();
+            var pollResponses = polls.Adapt<IEnumerable<PollResponse>>();
+            return Ok(pollResponses);
         }
         [HttpGet("{id}")]
         public IActionResult GetPoll(int id)
@@ -24,17 +27,21 @@ namespace SurveyBasket.Api.Controllers
             {
                 return NotFound();
             }
-            return Ok(poll);
+            var pollResponse = poll.Adapt<PollResponse>();
+            return Ok(pollResponse);
         }
         [HttpPost]
-        public IActionResult AddPoll(Poll poll)
+        public IActionResult AddPoll(CreatePollRequest request)
         {
+            var poll = request.Adapt<Poll>();
             var addedPoll = _pollService.Add(poll);
-            return CreatedAtAction(nameof(GetPoll), new { id = addedPoll.Id },addedPoll);
+            return CreatedAtAction(nameof(GetPoll), new { id = addedPoll.Id },addedPoll.Adapt<PollResponse>());
         }
         [HttpPut("{id}")]
-        public IActionResult UpdatePoll(int id, Poll poll)
+        public IActionResult UpdatePoll(int id, CreatePollRequest request)
         {
+            var poll = request.Adapt<Poll>();
+            poll.Id = id;
             var isUpdated = _pollService.Update(poll);
             if(!isUpdated)
             {

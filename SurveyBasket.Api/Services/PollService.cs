@@ -13,6 +13,7 @@ namespace SurveyBasket.Api.Services
 
         public Poll Add(Poll poll)
         {
+            poll.Id = _polls.Max(p => p.Id) + 1;
             _polls.Add(poll);
             return poll;
         }

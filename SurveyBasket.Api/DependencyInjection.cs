@@ -1,7 +1,9 @@
 ﻿using FluentValidation;
 using Mapster;
 using MapsterMapper;
+using Microsoft.EntityFrameworkCore;
 using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
+using SurveyBasket.Api.Persistence;
 using SurveyBasket.Api.Services;
 using System.Reflection;
 
@@ -9,7 +11,7 @@ namespace SurveyBasket.Api
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddDependency(this IServiceCollection services)
+        public static IServiceCollection AddDependency(this IServiceCollection services, IConfiguration configuration)
         {
             // Add services to the container.
 
@@ -31,7 +33,11 @@ namespace SurveyBasket.Api
                 .AddFluentValidationAutoValidation()
                 .AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
-            services.AddSingleton<IPollService, PollService>();
+            // Add DbContext
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlServer(configuration.GetConnectionString("ConnectionString")));
+
+            services.AddScoped<IPollService, PollService>();
 
             return services;
         }

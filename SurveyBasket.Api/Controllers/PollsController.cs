@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SurveyBasket.Api.Contracts.Requests;
 using SurveyBasket.Api.Contracts.Responses;
-using SurveyBasket.Api.Models;
+using SurveyBasket.Api.Entities;
 using SurveyBasket.Api.Services;
 
 namespace SurveyBasket.Api.Controllers
@@ -13,16 +13,16 @@ namespace SurveyBasket.Api.Controllers
     {
         
         [HttpGet]
-        public IActionResult GetPolls()
+        public async Task<IActionResult> GetPolls(CancellationToken cancellationToken)
         {
-            var polls = _pollService.GetPolls();
+            var polls = await _pollService.GetPollsAsync(cancellationToken);
             var pollResponses = polls.Adapt<IEnumerable<PollResponse>>();
             return Ok(pollResponses);
         }
         [HttpGet("{id}")]
-        public IActionResult GetPoll(int id)
+        public async Task<IActionResult> GetPoll(int id, CancellationToken cancellationToken)
         {
-            var poll = _pollService.GetPoll(id);
+            var poll = await _pollService.GetPollAsync(id, cancellationToken);
             if (poll == null)
             {
                 return NotFound();
@@ -31,18 +31,18 @@ namespace SurveyBasket.Api.Controllers
             return Ok(pollResponse);
         }
         [HttpPost]
-        public IActionResult AddPoll(CreatePollRequest request)
+        public async Task<IActionResult> AddPoll(CreatePollRequest request, CancellationToken cancellationToken)
         {
             var poll = request.Adapt<Poll>();
-            var addedPoll = _pollService.Add(poll);
-            return CreatedAtAction(nameof(GetPoll), new { id = addedPoll.Id },addedPoll.Adapt<PollResponse>());
+            var addedPoll = await _pollService.AddAsync(poll, cancellationToken);
+            return CreatedAtAction(nameof(GetPoll), new { id = addedPoll.Id }, addedPoll.Adapt<PollResponse>());
         }
         [HttpPut("{id}")]
-        public IActionResult UpdatePoll(int id, CreatePollRequest request)
+        public async Task<IActionResult> UpdatePoll(int id, CreatePollRequest request, CancellationToken cancellationToken)
         {
             var poll = request.Adapt<Poll>();
             poll.Id = id;
-            var isUpdated = _pollService.Update(poll);
+            var isUpdated = await _pollService.UpdateAsync(poll, cancellationToken);
             if(!isUpdated)
             {
                 return NotFound();
@@ -50,10 +50,20 @@ namespace SurveyBasket.Api.Controllers
             return NoContent();
         }
         [HttpDelete("{id}")]
-        public IActionResult DeletePoll(int id)
+        public async Task<IActionResult> DeletePoll(int id, CancellationToken cancellationToken)
         {
-            var isDeleted = _pollService.Delete(id);
+            var isDeleted = await _pollService.DeleteAsync(id, cancellationToken);
             if(!isDeleted)
+            {
+                return NotFound();
+            }
+            return NoContent();
+        }
+        [HttpPut("{id}/toggle-publish")]
+        public async Task<IActionResult> TogglePublishStatus(int id, CancellationToken cancellationToken)
+        {
+            var isToggled = await _pollService.TooglePublishStatusAsync(id, cancellationToken);
+            if (!isToggled)
             {
                 return NotFound();
             }

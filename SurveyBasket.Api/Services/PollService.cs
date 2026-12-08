@@ -41,7 +41,7 @@ namespace SurveyBasket.Api.Services
             return await _context.Polls.AsNoTracking().ToListAsync(cancellationToken);
         }
 
-        public async Task<bool> TooglePublishStatusAsync(int id, CancellationToken cancellation)
+        public async Task<bool> TogglePublishStatusAsync(int id, CancellationToken cancellation)
         {
             var poll = await _context.Polls.FindAsync(id, cancellation);
             if (poll == null)

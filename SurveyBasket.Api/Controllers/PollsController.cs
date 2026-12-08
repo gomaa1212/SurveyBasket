@@ -1,7 +1,7 @@
 ﻿using Mapster;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SurveyBasket.Api.Contracts.Requests;
-using SurveyBasket.Api.Contracts.Responses;
+using SurveyBasket.Api.Contracts.Polls;
 using SurveyBasket.Api.Entities;
 using SurveyBasket.Api.Services;
 
@@ -11,7 +11,7 @@ namespace SurveyBasket.Api.Controllers
     [ApiController]
     public class PollsController(IPollService _pollService) : ControllerBase
     {
-        
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetPolls(CancellationToken cancellationToken)
         {
@@ -62,7 +62,7 @@ namespace SurveyBasket.Api.Controllers
         [HttpPut("{id}/toggle-publish")]
         public async Task<IActionResult> TogglePublishStatus(int id, CancellationToken cancellationToken)
         {
-            var isToggled = await _pollService.TooglePublishStatusAsync(id, cancellationToken);
+            var isToggled = await _pollService.TogglePublishStatusAsync(id, cancellationToken);
             if (!isToggled)
             {
                 return NotFound();

@@ -11,6 +11,6 @@ namespace SurveyBasket.Api.Services
         Task<Poll?> AddAsync(Poll poll, CancellationToken cancellationToken);
         Task<bool> UpdateAsync(Poll poll, CancellationToken cancellationToken);
         Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
-        Task<bool> TooglePublishStatusAsync(int id, CancellationToken cancellation);
+        Task<bool> TogglePublishStatusAsync(int id, CancellationToken cancellation);
     }
 }

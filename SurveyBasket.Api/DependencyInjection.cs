@@ -46,13 +46,22 @@ namespace SurveyBasket.Api
             services.AddScoped<IPollService, PollService>();
             services.AddScoped<IAuthService, AuthService>();
 
-            services.AddAuthConfig();
+            services.AddAuthConfig(configuration);
 
             return services;
         }
-        private static IServiceCollection AddAuthConfig(this IServiceCollection services)
+        private static IServiceCollection AddAuthConfig(this IServiceCollection services , IConfiguration configuration)
         {
             services.AddScoped<IJWTProvider, JWTProvider>();
+
+            //services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+            services.AddOptions<JwtOptions>()
+                .Bind(configuration.GetSection(JwtOptions.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
+
+            var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>();
 
             services.AddIdentity<AppUser, IdentityRole>()
                 .AddEntityFrameworkStores<AppDbContext>();
@@ -71,10 +80,9 @@ namespace SurveyBasket.Api
                         ValidateAudience = true,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
-                        // Set your signing key here
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("RPBgptjyI61x87EHkZ64FaA0Ey+3dLHI3nr8eCw1Wyo=")),
-                        ValidIssuer = "SurveyBasket",
-                        ValidAudience = "SurveyBasket"
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions!.Key)),
+                        ValidIssuer = jwtOptions.Issuer,
+                        ValidAudience = jwtOptions.Audience
                     };
                 });
 

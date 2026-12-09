@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using SurveyBasket.Api.Authentication;
 using SurveyBasket.Api.Services;
 
 namespace SurveyBasket.Api.Controllers
@@ -14,6 +16,7 @@ namespace SurveyBasket.Api.Controllers
         {
             _authService = authService;
         }
+        
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
         {
@@ -25,5 +28,6 @@ namespace SurveyBasket.Api.Controllers
             }
             return Ok(tokenResponse);
         }
+       
     }
 }

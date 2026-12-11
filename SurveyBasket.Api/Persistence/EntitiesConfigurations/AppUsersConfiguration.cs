@@ -13,6 +13,11 @@ namespace SurveyBasket.Api.Persistence.EntitiesConfigurations
 
             builder.Property(x => x.LastName)
                 .HasMaxLength(100);
+
+            builder.OwnsMany(x => x.RefreshTokens)
+                .ToTable("RefreshTokens")
+                .WithOwner()
+                .HasForeignKey("UserId");
         }
     }
 }

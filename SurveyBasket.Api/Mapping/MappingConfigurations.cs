@@ -11,8 +11,13 @@ namespace SurveyBasket.Api.Mapping
             config.NewConfig<CreatePollRequest, Poll>();
 
 
-            config.NewConfig<Poll, PollResponse>();
+            config.NewConfig<Poll, PollResponse>()
+                .Map(dest => dest.CreatedBy, src => src.CreatedBy!.FirstName + " " + src.CreatedBy!.LastName)
+                .Map(dest => dest.UpdatedBy, src => src.UpdatedBy != null ? src.UpdatedBy.FirstName + " " + src.UpdatedBy.LastName : null);
                 
+
+
+
 
 
         }

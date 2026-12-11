@@ -54,7 +54,7 @@ namespace SurveyBasket.Api.Services
             if(user == null)
                 return null!;
 
-            var userRefreshToken = user.RefreshTokens.FirstOrDefault(rt => rt.Token == refreshToken && rt.IsActive);
+            var userRefreshToken = user.RefreshTokens.SingleOrDefault(rt => rt.Token == refreshToken && rt.IsActive);
             if(userRefreshToken == null)
                 return null!;
 
@@ -83,7 +83,7 @@ namespace SurveyBasket.Api.Services
             if (user == null)
                 return false;
 
-            var userRefreshToken = user.RefreshTokens.FirstOrDefault(rt => rt.Token == refreshToken && rt.IsActive);
+            var userRefreshToken = user.RefreshTokens.SingleOrDefault(rt => rt.Token == refreshToken && rt.IsActive);
             if (userRefreshToken == null)
                 return false;
 

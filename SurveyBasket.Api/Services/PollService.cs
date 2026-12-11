@@ -16,12 +16,12 @@ namespace SurveyBasket.Api.Services
         {
             await _context.Polls.AddAsync(poll, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
-            return poll;
+            return await _context.Polls.Include(p => p.CreatedBy).Include(p => p.UpdatedBy).FirstOrDefaultAsync(p => p.Id == poll.Id, cancellationToken);
         }
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            var poll = await _context.Polls.FindAsync(id, cancellationToken);
+            var poll = await _context.Polls.Include(p => p.CreatedBy).Include(p => p.UpdatedBy).FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
             if (poll != null)
             {
                 _context.Polls.Remove(poll);
@@ -33,12 +33,12 @@ namespace SurveyBasket.Api.Services
 
         public async Task<Poll?> GetPollAsync(int id, CancellationToken cancellationToken)
         {
-            return await _context.Polls.FindAsync(id, cancellationToken);
+            return await _context.Polls.Include(p => p.CreatedBy).Include(p=>p.UpdatedBy).FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         }
 
         public async Task<IEnumerable<Poll>> GetPollsAsync(CancellationToken cancellationToken)
         {
-            return await _context.Polls.AsNoTracking().ToListAsync(cancellationToken);
+            return await _context.Polls.AsNoTracking().Include(p => p.CreatedBy).Include(p => p.UpdatedBy).ToListAsync(cancellationToken);
         }
 
         public async Task<bool> TogglePublishStatusAsync(int id, CancellationToken cancellation)

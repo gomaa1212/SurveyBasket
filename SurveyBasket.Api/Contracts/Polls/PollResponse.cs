@@ -8,5 +8,9 @@
         public bool IsPublished { get; set; } = false;
         public DateOnly StartsAt { get; set; }
         public DateOnly EndsAt { get; set; }
+        public string CreatedBy { get; set; } = string.Empty;
+        public DateTime CreatedOn { get; set; }
+        public string? UpdatedBy { get; set; }
+        public DateTime? UpdatedOn { get; set; }
     }
 }

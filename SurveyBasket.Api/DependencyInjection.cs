@@ -28,6 +28,19 @@ namespace SurveyBasket.Api
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen();
 
+            // Add CORS configuration
+            var allowedOrigins = configuration.GetSection("AllowedOrigins").Get<string[]>();
+            services.AddCors(options =>
+            {
+                options.AddDefaultPolicy(builder =>
+                {
+                    builder.WithOrigins(allowedOrigins!)
+                           .AllowAnyHeader()
+                           .AllowAnyMethod();
+                });
+                
+            });
+
             // Add Mapster configuration
             var config = TypeAdapterConfig.GlobalSettings;
             config.Scan(Assembly.GetExecutingAssembly());

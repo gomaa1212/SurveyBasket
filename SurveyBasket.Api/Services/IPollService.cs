@@ -1,16 +1,18 @@
 ﻿
 
+using SurveyBasket.Api.Abstractions;
+using SurveyBasket.Api.Contracts.Polls;
 using SurveyBasket.Api.Entities;
 
 namespace SurveyBasket.Api.Services
 {
     public interface IPollService
     {
-        Task<IEnumerable<Poll>> GetPollsAsync(CancellationToken cancellationToken);
-        Task<Poll?> GetPollAsync(int id, CancellationToken cancellationToken);
-        Task<Poll?> AddAsync(Poll poll, CancellationToken cancellationToken);
-        Task<bool> UpdateAsync(Poll poll, CancellationToken cancellationToken);
-        Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
-        Task<bool> TogglePublishStatusAsync(int id, CancellationToken cancellation);
+        Task<IEnumerable<PollResponse>> GetPollsAsync(CancellationToken cancellationToken);
+        Task<Result<PollResponse>> GetPollAsync(int id, CancellationToken cancellationToken);
+        Task<Result<PollResponse>> AddAsync(CreatePollRequest pollRequest, CancellationToken cancellationToken);
+        Task<Result> UpdateAsync(CreatePollRequest pollRequest, CancellationToken cancellationToken);
+        Task<Result> DeleteAsync(int id, CancellationToken cancellationToken);
+        Task<Result> TogglePublishStatusAsync(int id, CancellationToken cancellation);
     }
 }

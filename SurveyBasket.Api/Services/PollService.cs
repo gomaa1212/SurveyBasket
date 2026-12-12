@@ -1,6 +1,10 @@
-﻿using SurveyBasket.Api.Entities;
-using SurveyBasket.Api.Persistence;
+﻿using Mapster;
 using Microsoft.EntityFrameworkCore;
+using SurveyBasket.Api.Abstractions;
+using SurveyBasket.Api.Contracts.Polls;
+using SurveyBasket.Api.Entities;
+using SurveyBasket.Api.Errors;
+using SurveyBasket.Api.Persistence;
 
 namespace SurveyBasket.Api.Services
 {
@@ -12,41 +16,57 @@ namespace SurveyBasket.Api.Services
             _context = context;
         }
 
-        public async Task<Poll?> AddAsync(Poll poll, CancellationToken cancellationToken)
+        public async Task<Result<PollResponse>> AddAsync(CreatePollRequest pollRequest, CancellationToken cancellationToken)
         {
+            var poll = pollRequest.Adapt<Poll>();
             await _context.Polls.AddAsync(poll, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
-            return await _context.Polls.Include(p => p.CreatedBy).Include(p => p.UpdatedBy).FirstOrDefaultAsync(p => p.Id == poll.Id, cancellationToken);
+            
+            var createdPoll = await _context.Polls.Include(p => p.CreatedBy).Include(p => p.UpdatedBy).FirstOrDefaultAsync(p => p.Id == poll.Id, cancellationToken);
+
+            if(createdPoll == null)
+            {
+                return Result.Failure<PollResponse>(PollErrors.CreationFailed);
+            }
+            var pollResponse = createdPoll.Adapt<PollResponse>();
+            return Result.Success(pollResponse);
         }
 
-        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+        public async Task<Result> DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var poll = await _context.Polls.Include(p => p.CreatedBy).Include(p => p.UpdatedBy).FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
             if (poll != null)
             {
                 _context.Polls.Remove(poll);
                 await _context.SaveChangesAsync(cancellationToken);
-                return true;
+                return Result.Success();
             }
-            return false;
+            return Result.Failure(PollErrors.NotFound);
         }
 
-        public async Task<Poll?> GetPollAsync(int id, CancellationToken cancellationToken)
+        public async Task<Result<PollResponse>> GetPollAsync(int id, CancellationToken cancellationToken)
         {
-            return await _context.Polls.Include(p => p.CreatedBy).Include(p=>p.UpdatedBy).FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+            var poll = await _context.Polls.Include(p => p.CreatedBy).Include(p => p.UpdatedBy).FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+            if (poll == null)
+            {
+                return Result.Failure<PollResponse>(PollErrors.NotFound);
+            }
+            return Result.Success(poll.Adapt<PollResponse>());
         }
 
-        public async Task<IEnumerable<Poll>> GetPollsAsync(CancellationToken cancellationToken)
+        public async Task<IEnumerable<PollResponse>> GetPollsAsync(CancellationToken cancellationToken)
         {
-            return await _context.Polls.AsNoTracking().Include(p => p.CreatedBy).Include(p => p.UpdatedBy).ToListAsync(cancellationToken);
+            var polls = await _context.Polls.AsNoTracking().Include(p => p.CreatedBy).Include(p => p.UpdatedBy).ToListAsync(cancellationToken);
+            var pollResponses = polls.Adapt<IEnumerable<PollResponse>>();
+            return pollResponses;
         }
 
-        public async Task<bool> TogglePublishStatusAsync(int id, CancellationToken cancellation)
+        public async Task<Result> TogglePublishStatusAsync(int id, CancellationToken cancellation)
         {
             var poll = await _context.Polls.FindAsync(id, cancellation);
             if (poll == null)
             {
-                return false;
+                return Result.Failure(PollErrors.NotFound);
             }
             if(poll.IsPublished)
             {
@@ -57,11 +77,13 @@ namespace SurveyBasket.Api.Services
                 poll.IsPublished = true;
             }
             await _context.SaveChangesAsync(cancellation);
-            return true;
+            return Result.Success();
         }
 
-        public async Task<bool> UpdateAsync(Poll poll, CancellationToken cancellationToken)
+        public async Task<Result> UpdateAsync(CreatePollRequest pollRequest, CancellationToken cancellationToken)
         {
+            var poll = pollRequest.Adapt<Poll>();
+
             var existingPoll = await _context.Polls.FindAsync(poll.Id, cancellationToken);
             if (existingPoll != null)
             {
@@ -70,9 +92,9 @@ namespace SurveyBasket.Api.Services
                 existingPoll.StartsAt = poll.StartsAt;
                 existingPoll.EndsAt = poll.EndsAt;
                 await _context.SaveChangesAsync(cancellationToken);
-                return true;
+                return Result.Success();
             }
-            return false;
+            return Result.Failure(PollErrors.NotFound);
         }
     }
 }

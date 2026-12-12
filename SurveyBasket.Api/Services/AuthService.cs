@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using SurveyBasket.Api.Abstractions;
 using SurveyBasket.Api.Authentication;
 using SurveyBasket.Api.Contracts.Authentication;
 using SurveyBasket.Api.Entities;
+using SurveyBasket.Api.Errors;
 using System.Security.Cryptography;
 
 namespace SurveyBasket.Api.Services
@@ -18,17 +20,17 @@ namespace SurveyBasket.Api.Services
         }
 
 
-        public async Task<AuthResponse> GetTokenAsync(string email, string password, CancellationToken cancellationToken)
+        public async Task<Result<AuthResponse>> GetTokenAsync(string email, string password, CancellationToken cancellationToken)
         {
             var user = await _userManager.FindByEmailAsync(email);
 
             if (user == null)
-                return null!;
+                return Result.Failure<AuthResponse>(UserErrors.InvalidCredentials);
 
             var isPasswordValid = await _userManager.CheckPasswordAsync(user, password);
 
             if(!isPasswordValid)
-                return null!;
+                return Result.Failure<AuthResponse>(UserErrors.InvalidCredentials);
 
             (string token,int expiresIn) = _jwtProvider.GenerateToken(user);
 
@@ -41,22 +43,24 @@ namespace SurveyBasket.Api.Services
             });
             await _userManager.UpdateAsync(user);
 
-            return new AuthResponse(user.Id,user.FirstName,user.LastName,user.Email,token,expiresIn, refreshToken, refreshTokenExpiresOn);
+            var authResponse = new AuthResponse(user.Id, user.FirstName, user.LastName, user.Email, token, expiresIn, refreshToken, refreshTokenExpiresOn);
+
+            return Result.Success<AuthResponse>(authResponse);
         }
      
-        public async Task<AuthResponse> GetRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken)
+        public async Task<Result<AuthResponse>> GetRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken)
         {
             var userId = _jwtProvider.ValidateToken(token);
             if(userId == null)
-                return null!;
+                return Result.Failure<AuthResponse>(UserErrors.InvalidCredentials);
 
             var user = await _userManager.FindByIdAsync(userId);
             if(user == null)
-                return null!;
+                return Result.Failure<AuthResponse>(UserErrors.InvalidCredentials);
 
             var userRefreshToken = user.RefreshTokens.SingleOrDefault(rt => rt.Token == refreshToken && rt.IsActive);
             if(userRefreshToken == null)
-                return null!;
+                return Result.Failure<AuthResponse>(UserErrors.InvalidCredentials);
 
             userRefreshToken.RevokedOn = DateTime.UtcNow;
 
@@ -71,25 +75,27 @@ namespace SurveyBasket.Api.Services
             });
             await _userManager.UpdateAsync(user);
 
-            return new AuthResponse(user.Id, user.FirstName, user.LastName, user.Email, newToken, expiresIn, newRefreshToken, newRefreshTokenExpiresOn);
+            var authResponse = new AuthResponse(user.Id, user.FirstName, user.LastName, user.Email, newToken, expiresIn, newRefreshToken, newRefreshTokenExpiresOn);
+
+            return Result.Success<AuthResponse>(authResponse);
         }
-        public async Task<bool> RevokeRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken)
+        public async Task<Result> RevokeRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken)
         {
             var userId = _jwtProvider.ValidateToken(token);
             if (userId == null)
-                return false;
+                return Result.Failure(UserErrors.InvalidCredentials);
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
-                return false;
+                return Result.Failure(UserErrors.InvalidCredentials);
 
             var userRefreshToken = user.RefreshTokens.SingleOrDefault(rt => rt.Token == refreshToken && rt.IsActive);
             if (userRefreshToken == null)
-                return false;
+                return Result.Failure(UserErrors.InvalidCredentials);
 
             userRefreshToken.RevokedOn = DateTime.UtcNow;
             await _userManager.UpdateAsync(user);
-            return true;
+            return Result.Success();
         }
         private string GenerateRefreshToken()
         {

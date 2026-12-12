@@ -22,29 +22,29 @@ namespace SurveyBasket.Api.Controllers
         {
             
             var tokenResponse = await _authService.GetTokenAsync(request.Email, request.Password, cancellationToken);
-            if (tokenResponse == null)
+            if (tokenResponse.IsFailure)
             {
-                return BadRequest(new { message = "Invalid email or password" });
+                return BadRequest(tokenResponse.Error);
             }
-            return Ok(tokenResponse);
+            return Ok(tokenResponse.Value());
         }
         [HttpPost("refresh-token")]
         public async Task<IActionResult> RefreshToken(RefreshTokenRequest request, CancellationToken cancellationToken)
         {
-            var tokenResponse = await _authService.GetRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
-            if (tokenResponse == null)
+            var result = await _authService.GetRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
+            if (result.IsFailure)
             {
-                return BadRequest(new { message = "Invalid token or refresh token" });
+                return Problem(statusCode: StatusCodes.Status400BadRequest, title: result.Error.Code, detail: result.Error.Description);
             }
-            return Ok(tokenResponse);
+            return Ok(result.Value());
         }
         [HttpPost("revoke-refresh-token")]
         public async Task<IActionResult> RevokeRefreshToken(RefreshTokenRequest request, CancellationToken cancellationToken)
         {
-            var isRevoked = await _authService.RevokeRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
-            if (!isRevoked)
+            var result = await _authService.RevokeRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
+            if (result.IsFailure)
             {
-                return BadRequest(new { message = "Invalid token or refresh token" });
+                return Problem(statusCode: StatusCodes.Status400BadRequest, title: result.Error.Code, detail: result.Error.Description);
             }
             return Ok(new { message = "Refresh token revoked successfully" });
         }

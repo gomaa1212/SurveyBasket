@@ -1,6 +1,7 @@
 ﻿using Mapster;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SurveyBasket.Api.Abstractions;
 using SurveyBasket.Api.Contracts.Polls;
 using SurveyBasket.Api.Entities;
 using SurveyBasket.Api.Services;
@@ -24,7 +25,7 @@ namespace SurveyBasket.Api.Controllers
             var result = await _pollService.GetPollAsync(id, cancellationToken);
             if (result.IsFailure)
             {
-                return Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
+                return result.ToProblem();
             }
             var pollResponse = result.Value();
             return Ok(pollResponse);
@@ -49,7 +50,7 @@ namespace SurveyBasket.Api.Controllers
             var result = await _pollService.UpdateAsync(request, cancellationToken);
             if (result.IsFailure)
             {
-                return Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
+                return result.ToProblem();
             }
             return NoContent();
         }
@@ -59,7 +60,7 @@ namespace SurveyBasket.Api.Controllers
             var result = await _pollService.DeleteAsync(id, cancellationToken);
             if (result.IsFailure)
             {
-                return Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
+                return result.ToProblem();
             }
             return NoContent();
         }
@@ -69,7 +70,7 @@ namespace SurveyBasket.Api.Controllers
             var result = await _pollService.TogglePublishStatusAsync(id, cancellationToken);
             if (result.IsFailure)
             {
-                return Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
+                return result.ToProblem();
             }
             return NoContent();
         }

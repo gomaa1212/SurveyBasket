@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using SurveyBasket.Api.Abstractions;
 using SurveyBasket.Api.Authentication;
 using SurveyBasket.Api.Contracts.Authentication;
 using SurveyBasket.Api.Services;
@@ -21,12 +23,12 @@ namespace SurveyBasket.Api.Controllers
         public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
         {
             
-            var tokenResponse = await _authService.GetTokenAsync(request.Email, request.Password, cancellationToken);
-            if (tokenResponse.IsFailure)
+            var result = await _authService.GetTokenAsync(request.Email, request.Password, cancellationToken);
+            if (result.IsFailure)
             {
-                return BadRequest(tokenResponse.Error);
+                return result.ToProblem();
             }
-            return Ok(tokenResponse.Value());
+            return Ok(result.Value());
         }
         [HttpPost("refresh-token")]
         public async Task<IActionResult> RefreshToken(RefreshTokenRequest request, CancellationToken cancellationToken)
@@ -34,7 +36,7 @@ namespace SurveyBasket.Api.Controllers
             var result = await _authService.GetRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
             if (result.IsFailure)
             {
-                return Problem(statusCode: StatusCodes.Status400BadRequest, title: result.Error.Code, detail: result.Error.Description);
+                return result.ToProblem();
             }
             return Ok(result.Value());
         }
@@ -44,7 +46,7 @@ namespace SurveyBasket.Api.Controllers
             var result = await _authService.RevokeRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
             if (result.IsFailure)
             {
-                return Problem(statusCode: StatusCodes.Status400BadRequest, title: result.Error.Code, detail: result.Error.Description);
+                return result.ToProblem();
             }
             return Ok(new { message = "Refresh token revoked successfully" });
         }

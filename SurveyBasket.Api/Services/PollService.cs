@@ -18,6 +18,12 @@ namespace SurveyBasket.Api.Services
 
         public async Task<Result<PollResponse>> AddAsync(CreatePollRequest pollRequest, CancellationToken cancellationToken)
         {
+            var isExistingPollName = await _context.Polls.AnyAsync(p => p.Title == pollRequest.Title, cancellationToken);
+            if (isExistingPollName)
+            {
+                return Result.Failure<PollResponse>(PollErrors.DuplicatePollName);
+            }
+
             var poll = pollRequest.Adapt<Poll>();
             await _context.Polls.AddAsync(poll, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
@@ -80,8 +86,19 @@ namespace SurveyBasket.Api.Services
             return Result.Success();
         }
 
-        public async Task<Result> UpdateAsync(CreatePollRequest pollRequest, CancellationToken cancellationToken)
+        public async Task<Result> UpdateAsync(int id,CreatePollRequest pollRequest, CancellationToken cancellationToken)
         {
+            if(id != pollRequest.Id)
+            {
+                return Result.Failure(PollErrors.MisMatch);
+            }
+
+            var isExistingPollName = await _context.Polls.AnyAsync(p => p.Title == pollRequest.Title && p.Id != pollRequest.Id, cancellationToken);
+            if (isExistingPollName)
+            {
+                return Result.Failure(PollErrors.DuplicatePollName);
+            }
+
             var poll = pollRequest.Adapt<Poll>();
 
             var existingPoll = await _context.Polls.FindAsync(poll.Id, cancellationToken);

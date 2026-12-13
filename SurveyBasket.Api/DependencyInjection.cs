@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 using SurveyBasket.Api.Authentication;
 using SurveyBasket.Api.Entities;
+using SurveyBasket.Api.Errors;
 using SurveyBasket.Api.Persistence;
 using SurveyBasket.Api.Services;
 using System.Reflection;
@@ -60,6 +61,10 @@ namespace SurveyBasket.Api
             services.AddScoped<IAuthService, AuthService>();
 
             services.AddAuthConfig(configuration);
+
+            //Exception handling middleware
+            services.AddExceptionHandler<GlobalExceptionHandler>();
+            services.AddProblemDetails();
 
             return services;
         }

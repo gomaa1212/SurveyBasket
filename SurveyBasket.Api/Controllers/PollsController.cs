@@ -36,18 +36,14 @@ namespace SurveyBasket.Api.Controllers
             var result = await _pollService.AddAsync(request, cancellationToken);
             if (result.IsFailure)
             {
-                return Problem(statusCode: StatusCodes.Status400BadRequest, title: result.Error.Code, detail: result.Error.Description);
+                return result.ToProblem();
             }
             return CreatedAtAction(nameof(GetPoll), new { id = result.Value().Id }, result.Value());
         }
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdatePoll(int id, CreatePollRequest request, CancellationToken cancellationToken)
         {
-            if(id != request.Id)
-            {
-                return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Bad Request", detail: "Poll ID mismatch");
-            }
-            var result = await _pollService.UpdateAsync(request, cancellationToken);
+            var result = await _pollService.UpdateAsync(id,request, cancellationToken);
             if (result.IsFailure)
             {
                 return result.ToProblem();

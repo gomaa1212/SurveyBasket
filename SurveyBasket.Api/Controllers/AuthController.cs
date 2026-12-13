@@ -21,8 +21,7 @@ namespace SurveyBasket.Api.Controllers
         
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
-        {
-            
+        {  
             var result = await _authService.GetTokenAsync(request.Email, request.Password, cancellationToken);
             if (result.IsFailure)
             {

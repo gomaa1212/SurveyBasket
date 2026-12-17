@@ -59,6 +59,7 @@ namespace SurveyBasket.Api
 
             services.AddScoped<IPollService, PollService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IQuestionService, QuestionService>();
 
             services.AddAuthConfig(configuration);
 

@@ -2,7 +2,8 @@
 {
     public record AnswerResponse(
         int Id,
-        string Content
+        string Content,
+        bool isActive
         );
 
 }

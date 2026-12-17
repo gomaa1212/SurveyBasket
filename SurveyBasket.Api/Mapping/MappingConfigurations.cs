@@ -1,5 +1,7 @@
 ﻿using Mapster;
+using SurveyBasket.Api.Contracts.Answers;
 using SurveyBasket.Api.Contracts.Polls;
+using SurveyBasket.Api.Contracts.Questions;
 using SurveyBasket.Api.Entities;
 
 namespace SurveyBasket.Api.Mapping
@@ -14,8 +16,11 @@ namespace SurveyBasket.Api.Mapping
             config.NewConfig<Poll, PollResponse>()
                 .Map(dest => dest.CreatedBy, src => src.CreatedBy!.FirstName + " " + src.CreatedBy!.LastName)
                 .Map(dest => dest.UpdatedBy, src => src.UpdatedBy != null ? src.UpdatedBy.FirstName + " " + src.UpdatedBy.LastName : null);
-                
 
+            config.NewConfig<QuestionRequest, Question>()
+                .Map(dest => dest.Answers, src => src.Answers.Select(answer => new Answer { Content = answer }));
+
+                
 
 
 

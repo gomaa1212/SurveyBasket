@@ -66,6 +66,16 @@ namespace SurveyBasket.Api.Services
             var pollResponses = polls.Adapt<IEnumerable<PollResponse>>();
             return pollResponses;
         }
+        public async Task<IEnumerable<PollResponse>> GetCurrentPollsAsync(CancellationToken cancellationToken)
+        {
+            var polls = await _context.Polls.AsNoTracking().Include(p => p.CreatedBy).Include(p => p.UpdatedBy)
+                .Where(x => x.IsPublished && x.StartsAt <= DateOnly.FromDateTime(DateTime.UtcNow) && x.EndsAt >= DateOnly.FromDateTime(DateTime.UtcNow))
+                .ToListAsync(cancellationToken);
+
+            var pollResponses = polls.Adapt<IEnumerable<PollResponse>>();
+            return pollResponses;
+        }
+
 
         public async Task<Result> TogglePublishStatusAsync(int id, CancellationToken cancellation)
         {

@@ -37,6 +37,29 @@ namespace SurveyBasket.Api.Services
             return Result.Success<IEnumerable<QuestionResponse>>(questionsResponse);
 
         }
+        public async Task<Result<IEnumerable<QuestionResponse>>> GetAvailableAsync(int pollId, string userId, CancellationToken cancellationToken)
+        {
+            var isVoted = await _context.Votes.AnyAsync(x => x.UserId == userId && x.PollId == pollId, cancellationToken);
+            if (isVoted)
+                return Result.Failure<IEnumerable<QuestionResponse>>(VoteError.DuplicateVote);
+
+            var pollISExists = await _context.Polls.AnyAsync(x => x.Id == pollId && x.IsPublished && x.StartsAt <= DateOnly.FromDateTime(DateTime.UtcNow) && x.EndsAt >= DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken);
+            if (!pollISExists)
+                return Result.Failure<IEnumerable<QuestionResponse>>(PollErrors.NotFound);
+
+            var questions = await _context.Questions
+                .Where(x => x.PollId == pollId && x.IsActive)
+                .Select(x => new QuestionResponse(
+                    x.Id,
+                    x.Content,
+                    x.IsActive,
+                    x.Answers.Where(a => a.IsActive)
+                    .Select(a => new AnswerResponse(a.Id, a.Content, a.IsActive))))
+                .ToListAsync(cancellationToken);
+
+            return Result.Success<IEnumerable<QuestionResponse>>(questions);
+                
+        }
         public async Task<Result<QuestionResponse>> GetAsync(int pollId, int questionId, CancellationToken cancellationToken)
         {
             var pollIsExist = await _context.Polls.AnyAsync(x => x.Id == pollId, cancellationToken);
@@ -129,7 +152,7 @@ namespace SurveyBasket.Api.Services
             {
                 question.Answers.Add(new Answer { Content = newAnswer });
             }
-
+            //InActive 
             foreach(var answer in question.Answers)
             {
                 answer.IsActive = requestAnswers.Contains(answer.Content);

@@ -20,6 +20,12 @@ namespace SurveyBasket.Api.Controllers
             var pollResponses = await _pollService.GetPollsAsync(cancellationToken);
             return Ok(pollResponses);
         }
+        [HttpGet("current")]
+        public async Task<IActionResult> GetCurrentPolls(CancellationToken cancellationToken)
+        {
+            var pollResponses = await _pollService.GetCurrentPollsAsync(cancellationToken);
+            return Ok(pollResponses);
+        }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPoll( int id, CancellationToken cancellationToken)
         {

@@ -27,6 +27,7 @@ namespace SurveyBasket.Api.Controllers
             }
             return Ok(result.Value());
         }
+        
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int pollId,int id,CancellationToken cancellationToken)
         {

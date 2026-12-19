@@ -37,7 +37,7 @@ namespace SurveyBasket.Api.Authentication
                 issuer: jwtOptions.Issuer,
                 audience: jwtOptions.Audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(expiresIn),
+                expires: DateTime.UtcNow.AddDays(expiresIn),
                 signingCredentials: signingCredentials
             );
 

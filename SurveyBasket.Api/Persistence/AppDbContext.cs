@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SurveyBasket.Api.Entities;
+using SurveyBasket.Api.Extensions;
 using System.Reflection;
 using System.Security.Claims;
 
@@ -17,6 +18,8 @@ namespace SurveyBasket.Api.Persistence
         public DbSet<Poll> Polls { get; set; }
         public DbSet<Question> Questions { get; set; }
         public DbSet<Answer> Answers { get; set; }
+        public DbSet<Vote> Votes { get; set; }
+        public DbSet<VoteAnswer> VoteAnswers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -34,7 +37,7 @@ namespace SurveyBasket.Api.Persistence
         }
         public override Task<int> SaveChangesAsync (CancellationToken cancellationToken = default)
         {
-            var userId = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = _httpContextAccessor.HttpContext?.User?.GetUserId();
 
             var entries = ChangeTracker.Entries<AuditableEntity>();
             foreach (var entry in entries)

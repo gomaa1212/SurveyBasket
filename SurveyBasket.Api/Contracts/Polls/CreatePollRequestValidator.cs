@@ -13,10 +13,10 @@ namespace SurveyBasket.Api.Contracts.Polls
             RuleFor(x => x.Summary)
                 .MaximumLength(500);
 
-            RuleFor(x => x.StartsAt)
-                .NotEmpty()
-                .GreaterThan(DateOnly.FromDateTime(DateTime.Now))
-                .WithMessage("Start date must be in the future.");
+            //RuleFor(x => x.StartsAt)
+            //    .NotEmpty()
+            //    .GreaterThan(DateOnly.FromDateTime(DateTime.Now))
+            //    .WithMessage("Start date must be in the future.");
 
             RuleFor(x => x.EndsAt)
                 .NotEmpty()

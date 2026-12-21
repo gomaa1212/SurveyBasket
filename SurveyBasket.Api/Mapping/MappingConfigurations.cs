@@ -2,6 +2,7 @@
 using SurveyBasket.Api.Contracts.Answers;
 using SurveyBasket.Api.Contracts.Polls;
 using SurveyBasket.Api.Contracts.Questions;
+using SurveyBasket.Api.Contracts.Result;
 using SurveyBasket.Api.Entities;
 
 namespace SurveyBasket.Api.Mapping
@@ -20,6 +21,7 @@ namespace SurveyBasket.Api.Mapping
             config.NewConfig<QuestionRequest, Question>()
                 .Map(dest => dest.Answers, src => src.Answers.Select(answer => new Answer { Content = answer }));
 
+            
                 
 
 

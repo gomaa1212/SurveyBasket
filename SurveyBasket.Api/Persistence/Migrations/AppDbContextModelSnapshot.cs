@@ -400,6 +400,10 @@ namespace SurveyBasket.Api.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AnswerId");
+
+                    b.HasIndex("QuestionId");
+
                     b.HasIndex("VoteId", "QuestionId")
                         .IsUnique();
 
@@ -568,11 +572,27 @@ namespace SurveyBasket.Api.Persistence.Migrations
 
             modelBuilder.Entity("SurveyBasket.Api.Entities.VoteAnswer", b =>
                 {
+                    b.HasOne("SurveyBasket.Api.Entities.Answer", "Answer")
+                        .WithMany()
+                        .HasForeignKey("AnswerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SurveyBasket.Api.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SurveyBasket.Api.Entities.Vote", "Vote")
                         .WithMany("VoteAnswers")
                         .HasForeignKey("VoteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Answer");
+
+                    b.Navigation("Question");
 
                     b.Navigation("Vote");
                 });

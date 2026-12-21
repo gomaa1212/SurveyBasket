@@ -7,8 +7,8 @@
         public int QuestionId { get; set; }
         public int AnswerId { get; set; }
         public Vote Vote { get; set; } = default!;
-        public Question Question = default!;
-        public Answer Answer = default!;
+        public Question Question { get; set; } = default!;
+        public Answer Answer { get; set; } = default!;
 
     }
 }
